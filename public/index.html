@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Parcelles TNG</title>
 <meta name="siteName" content="Parcelles TNG">
@@ -186,8 +187,10 @@ const fmtP = p => (p < 100 ? fr(p, 1) : String(Math.round(p))) + ' m';
 $('eye').textContent = CFG.eyebrow; $('own').textContent = CFG.title; $('ref').textContent = CFG.subtitle;
 const totA = P.reduce((s, p) => s + p.area, 0), totP = P.reduce((s, p) => s + p.perim, 0), totV = P.reduce((s, p) => s + p.ring.length - 1, 0);
 const COL = '#e8b923', fmtN = (n, d = 0) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const SHOW_GEOM = false; // passer à true pour réafficher Périmètre et Sommets (fiche) et Périmètre total (bandeau du bas)
 if (multi) { [['Parcelles', P.length], ['Surface cartographiée', fmtA(totA)], ['Périmètre total', fmtP(totP)]].forEach((x, i) => { $('l' + (i + 1)).textContent = x[0]; $('v' + (i + 1)).textContent = x[1]; }); }
 else { [['Surface cartographiée', fmtA(totA)], ['Périmètre', fmtP(totP)], ['Sommets', totV]].forEach((x, i) => { $('l' + (i + 1)).textContent = x[0]; $('v' + (i + 1)).textContent = x[1]; }); }
+if (multi && !SHOW_GEOM) { const c = $('v3').parentNode; c.style.display = 'none'; c.previousElementSibling.style.borderRight = '0'; }
 
 // Carte
 const map = L.map('map', { zoomControl: false, attributionControl: false, maxZoom: 22 }).setView([P[0].ring[0][1], P[0].ring[0][0]], 17);
@@ -252,8 +255,8 @@ function fiche(i) {
 <table class="ft">
 <tr><th>Désignation</th><td>${p.name}</td></tr>
 <tr><th>Superficie</th><td>${fmtN(minArea)} à ${fmtN(maxArea)} m²</td></tr>
-<tr><th>Périmètre</th><td>${fmtN(p.perim, 1)} m</td></tr>
-<tr><th>Sommets</th><td>${p.ring.length - 1}</td></tr>
+${SHOW_GEOM ? `<tr><th>Périmètre</th><td>${fmtN(p.perim, 1)} m</td></tr>
+<tr><th>Sommets</th><td>${p.ring.length - 1}</td></tr>` : ''}
 <tr><th>Prix</th><td>${p.prix ? p.prix + ' FCFA' : '—'}</td></tr>
 <tr><th>Centre (WGS84)</th><td>${fr(c[0], 6)} ; ${fr(c[1], 6)}</td></tr>
 ${p.plan ? `<tr><th>Plan</th><td><a href="${p.plan}" target="_blank" rel="noopener">Voir le plan de lotissement</a></td></tr>` : ''}
@@ -328,3 +331,4 @@ $('tg').onclick = () => { $('cab').classList.toggle('min'); setTimeout(fit, 60);
 </script>
 </body>
 </html>
+
